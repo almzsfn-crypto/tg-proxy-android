@@ -1,0 +1,32 @@
+name: Build APK
+on:
+  push:
+    paths:
+      - 'tg-proxy.tar.gz'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Extract source
+        run: tar xzf tg-proxy.tar.gz
+      
+      - name: Setup Buildozer
+        run: |
+          sudo apt update
+          sudo apt install -y python3-pip openjdk-17-jdk
+          pip3 install buildozer cython
+      
+      - name: Build APK
+        run: |
+          cd tg-proxy-build
+          buildozer android debug
+      
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TG-Proxy-APK
+          path: tg-proxy-build/bin/*.apk
